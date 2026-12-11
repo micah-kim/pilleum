@@ -28,6 +28,9 @@ export default defineConfig({
     {
       name: 'a11y',
       testMatch: /a11y\.spec\.ts/,
+      // The posts list refreshes when posts change on disk, so axe waits until
+      // the editor tests have finished writing to the same desk.
+      dependencies: ['editor'],
     },
   ],
   webServer: {
