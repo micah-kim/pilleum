@@ -1,0 +1,17 @@
+---
+/**
+ * The only JavaScript on most pages, inlined in <head> so the theme is set
+ * before the first paint (no flash). It also runs the theme toggle and the
+ * “/” shortcut to search. Keep it under 1 KB.
+ *
+ * - Theme: a stored choice, or the system setting. Choosing the theme the
+ *   system already uses clears the stored choice, so the site follows the
+ *   system again.
+ * - Toggling uses a view transition (styled in base.css): lights off, then
+ *   the safelight. Skipped with reduced motion.
+ */
+---
+
+<script is:inline>
+(()=>{const d=document,r=d.documentElement,k='pilleum-theme',m=matchMedia('(prefers-color-scheme: dark)'),sys=()=>m.matches?'dark':'light',set=t=>{r.dataset.theme=t};let s;try{s=localStorage.getItem(k)}catch{}if(s!=='dark'&&s!=='light')s=null;set(s||sys());m.addEventListener('change',()=>{s||set(sys())});d.addEventListener('click',e=>{if(!e.target.closest('[data-theme-toggle]'))return;const t=r.dataset.theme==='dark'?'light':'dark';s=t===sys()?null:t;try{s?localStorage.setItem(k,s):localStorage.removeItem(k)}catch{}if(!d.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return set(t);r.dataset.shift=t;d.startViewTransition(()=>set(t)).finished.finally(()=>delete r.dataset.shift)});d.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;e.preventDefault();const i=d.querySelector('[data-search-input]');i?i.focus():location.assign('/search/')})})()
+</script>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .frame { fill: #1d1c1a; }
+    .lamp { fill: none; stroke: #f0efeb; stroke-width: 2.5; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #121110; }
+      .lamp { fill: #de5b32; stroke: #de5b32; }
+    }
+  </style>
+  <rect class="frame" x="2" y="2" width="28" height="28" rx="3" />
+  <circle class="lamp" cx="16" cy="16" r="6.5" />
+</svg>

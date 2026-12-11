@@ -1,0 +1,70 @@
+---
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import { site } from '../site.config.ts';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/prose.css';
+
+export interface Props {
+  /** The page's own title; the site title is added after it. Omit on the home page. */
+  title?: string;
+  description?: string;
+  /** Open Graph image: an absolute or root-relative URL with its size. */
+  image?: { src: string; width: number; height: number; alt: string } | undefined;
+  type?: 'website' | 'article';
+  /** Keep a page out of search engines (404, search). */
+  noindex?: boolean;
+}
+
+const { title, description = site.intro, image, type = 'website', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.title}` : site.title;
+const base = Astro.site ?? new URL(site.url);
+const canonical = new URL(Astro.url.pathname, base).href;
+const imageUrl = image ? new URL(image.src, base).href : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f0efeb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content={site.author} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {
+      image && imageUrl && (
+        <>
+          <meta property="og:image" content={imageUrl} />
+          <meta property="og:image:width" content={String(image.width)} />
+          <meta property="og:image:height" content={String(image.height)} />
+          {image.alt && <meta property="og:image:alt" content={image.alt} />}
+        </>
+      )
+    }
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the writing</a>
+    <Header />
+    <main id="main" class="frame">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
