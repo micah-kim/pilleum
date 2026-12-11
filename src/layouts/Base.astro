@@ -45,22 +45,22 @@ const imageUrl = image ? new URL(image.src, base).href : undefined;
     <meta property="og:title" content={title ?? site.title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {
-      image && imageUrl && (
-        <>
-          <meta property="og:image" content={imageUrl} />
-          <meta property="og:image:width" content={String(image.width)} />
-          <meta property="og:image:height" content={String(image.height)} />
-          {image.alt && <meta property="og:image:alt" content={image.alt} />}
-        </>
-      )
-    }
+    {image && imageUrl && (
+      <>
+        <meta property="og:image" content={imageUrl} />
+        <meta property="og:image:width" content={String(image.width)} />
+        <meta property="og:image:height" content={String(image.height)} />
+        {image.alt && <meta property="og:image:alt" content={image.alt} />}
+      </>
+    )}
     <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
     <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to the writing</a>
+    <a class="skip-link" href="#main">
+      Skip to the writing
+    </a>
     <Header />
     <main id="main" class="frame">
       <slot />

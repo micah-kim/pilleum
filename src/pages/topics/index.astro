@@ -10,16 +10,14 @@ const topics = topicCounts(await publishedPosts());
   <h1 class="page-title">Topics</h1>
   {topics.length === 0 && <p class="muted empty">No topics yet.</p>}
   <ul class="topics" role="list">
-    {
-      topics.map(({ topic, count }) => (
-        <li>
-          <a href={topicUrl(topic)}>{topicLabel(topic)}</a>
-          <span class="count">
-            {count} {count === 1 ? 'post' : 'posts'}
-          </span>
-        </li>
-      ))
-    }
+    {topics.map(({ topic, count }) => (
+      <li>
+        <a href={topicUrl(topic)}>{topicLabel(topic)}</a>
+        <span class="count">
+          {count} {count === 1 ? 'post' : 'posts'}
+        </span>
+      </li>
+    ))}
   </ul>
 </Base>
 

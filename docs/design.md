@@ -9,13 +9,13 @@ reasoning, so later changes can stay in tune.
 **Ground.** Light mode is fibre-based photo paper printed with silver-gelatin
 ink. Dark mode is a darkroom: near-black walls, one safelight.
 
-| Role | Light (paper) | Dark (darkroom) |
-|---|---|---|
-| `--color-bg` | `#f1efea` | `#121110` |
-| `--color-text` | `#1f1d1a` | `#dcd6cc` |
-| `--color-muted` | `#5f5a53` | `#9a938a` |
-| `--color-rule` | `#dcd8d0` | `#2a2724` |
-| `--color-accent` | (ink) | `#d9542b` |
+| Role             | Light (paper) | Dark (darkroom) |
+| ---------------- | ------------- | --------------- |
+| `--color-bg`     | `#f1efea`     | `#121110`       |
+| `--color-text`   | `#1f1d1a`     | `#dcd6cc`       |
+| `--color-muted`  | `#5f5a53`     | `#9a938a`       |
+| `--color-rule`   | `#dcd8d0`     | `#2a2724`       |
+| `--color-accent` | (ink)         | `#d9542b`       |
 
 **Type.** Newsreader, one variable family (opsz 6–72, wght 200–800), Latin
 subset, self-hosted. Body 1.1875rem / 1.6, measure 34rem (about 65
@@ -98,14 +98,14 @@ Checked against the brief and against the most common generated look
 
 ## Final tokens
 
-| Role | Light | Dark | Contrast on bg |
-|---|---|---|---|
-| `--color-bg` | `#f0efeb` | `#121110` | n/a |
-| `--color-text` | `#1d1c1a` | `#d9d4cb` | 14.8 / 12.8 |
-| `--color-muted` | `#5f5b55` | `#968f86` | 5.9 / 5.9 |
-| `--color-rule` | `#dcdad4` | `#2a2724` | (decorative) |
-| `--color-accent` | `#1d1c1a` (ink) | `#de5b32` (safelight) | 14.8 / 5.1 |
-| `--color-selection` | ink 14% | safelight 38% | text on it 11.2 / 7.5 |
+| Role                | Light           | Dark                  | Contrast on bg        |
+| ------------------- | --------------- | --------------------- | --------------------- |
+| `--color-bg`        | `#f0efeb`       | `#121110`             | n/a                   |
+| `--color-text`      | `#1d1c1a`       | `#d9d4cb`             | 14.8 / 12.8           |
+| `--color-muted`     | `#5f5b55`       | `#968f86`             | 5.9 / 5.9             |
+| `--color-rule`      | `#dcdad4`       | `#2a2724`             | (decorative)          |
+| `--color-accent`    | `#1d1c1a` (ink) | `#de5b32` (safelight) | 14.8 / 5.1            |
+| `--color-selection` | ink 14%         | safelight 38%         | text on it 11.2 / 7.5 |
 
 Type scale (`--step-*`): −2 `0.875rem`, −1 `1rem`, 0 `1.1875rem`, 1
 `1.375rem`, 2 `1.625rem`, 3 `clamp(1.875rem, 1.45rem + 1.9vw, 2.5rem)`.

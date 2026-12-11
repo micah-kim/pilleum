@@ -27,25 +27,139 @@ interface Frame {
 }
 
 // Palettes loosely after colour negative film, tungsten stock and black and white.
-const portra: [Rgb, Rgb, Rgb] = [[214, 180, 150], [168, 140, 128], [88, 92, 104]];
-const dusk: [Rgb, Rgb, Rgb] = [[236, 196, 160], [181, 120, 112], [58, 54, 78]];
-const sea: [Rgb, Rgb, Rgb] = [[205, 214, 208], [120, 150, 158], [44, 62, 74]];
-const tungsten: [Rgb, Rgb, Rgb] = [[40, 52, 70], [92, 120, 150], [224, 170, 120]];
-const triX: [Rgb, Rgb, Rgb] = [[228, 228, 228], [128, 128, 128], [26, 26, 26]];
-const meadow: [Rgb, Rgb, Rgb] = [[222, 214, 170], [150, 160, 110], [62, 74, 58]];
+const portra: [Rgb, Rgb, Rgb] = [
+  [214, 180, 150],
+  [168, 140, 128],
+  [88, 92, 104],
+];
+const dusk: [Rgb, Rgb, Rgb] = [
+  [236, 196, 160],
+  [181, 120, 112],
+  [58, 54, 78],
+];
+const sea: [Rgb, Rgb, Rgb] = [
+  [205, 214, 208],
+  [120, 150, 158],
+  [44, 62, 74],
+];
+const tungsten: [Rgb, Rgb, Rgb] = [
+  [40, 52, 70],
+  [92, 120, 150],
+  [224, 170, 120],
+];
+const triX: [Rgb, Rgb, Rgb] = [
+  [228, 228, 228],
+  [128, 128, 128],
+  [26, 26, 26],
+];
+const meadow: [Rgb, Rgb, Rgb] = [
+  [222, 214, 170],
+  [150, 160, 110],
+  [62, 74, 58],
+];
 
 const frames: Frame[] = [
-  { post: 'on-grain-and-waiting', file: 'first-light.jpg', width: 2400, height: 1600, stops: portra, angle: 100, grain: 18 },
-  { post: 'a-roll-from-the-coast', file: 'harbour.jpg', width: 2400, height: 1600, stops: sea, angle: 95, grain: 16 },
-  { post: 'a-roll-from-the-coast', file: 'nets.jpg', width: 1600, height: 2400, stops: portra, angle: 70, grain: 20 },
-  { post: 'a-roll-from-the-coast', file: 'gulls.jpg', width: 1920, height: 2400, stops: sea, angle: 110, grain: 18 },
-  { post: 'a-roll-from-the-coast', file: 'tide-line.jpg', width: 2600, height: 960, stops: dusk, angle: 90, grain: 14 },
-  { post: 'a-roll-from-the-coast', file: 'kiosk.jpg', width: 2000, height: 2000, stops: tungsten, angle: 120, grain: 24 },
-  { post: 'a-roll-from-the-coast', file: 'evening-ferry.jpg', width: 2400, height: 1600, stops: dusk, angle: 80, grain: 20 },
-  { post: 'a-roll-from-the-coast', file: 'rope.jpg', width: 1600, height: 2400, stops: triX, angle: 60, grain: 28, mono: true },
-  { post: 'a-roll-from-the-coast', file: 'last-frame.jpg', width: 2400, height: 1350, stops: sea, angle: 100, grain: 22 },
-  { post: 'on-the-unreasonable-pleasure-of-waiting-a-whole-week-to-see-what-you-photographed', file: 'darkroom-door.jpg', width: 1920, height: 2400, stops: triX, angle: 95, grain: 30, mono: true },
-  { post: 'the-first-roll', file: 'kitchen-window.jpg', width: 2400, height: 1600, stops: meadow, angle: 30, grain: 22 },
+  {
+    post: 'on-grain-and-waiting',
+    file: 'first-light.jpg',
+    width: 2400,
+    height: 1600,
+    stops: portra,
+    angle: 100,
+    grain: 18,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'harbour.jpg',
+    width: 2400,
+    height: 1600,
+    stops: sea,
+    angle: 95,
+    grain: 16,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'nets.jpg',
+    width: 1600,
+    height: 2400,
+    stops: portra,
+    angle: 70,
+    grain: 20,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'gulls.jpg',
+    width: 1920,
+    height: 2400,
+    stops: sea,
+    angle: 110,
+    grain: 18,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'tide-line.jpg',
+    width: 2600,
+    height: 960,
+    stops: dusk,
+    angle: 90,
+    grain: 14,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'kiosk.jpg',
+    width: 2000,
+    height: 2000,
+    stops: tungsten,
+    angle: 120,
+    grain: 24,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'evening-ferry.jpg',
+    width: 2400,
+    height: 1600,
+    stops: dusk,
+    angle: 80,
+    grain: 20,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'rope.jpg',
+    width: 1600,
+    height: 2400,
+    stops: triX,
+    angle: 60,
+    grain: 28,
+    mono: true,
+  },
+  {
+    post: 'a-roll-from-the-coast',
+    file: 'last-frame.jpg',
+    width: 2400,
+    height: 1350,
+    stops: sea,
+    angle: 100,
+    grain: 22,
+  },
+  {
+    post: 'on-the-unreasonable-pleasure-of-waiting-a-whole-week-to-see-what-you-photographed',
+    file: 'darkroom-door.jpg',
+    width: 1920,
+    height: 2400,
+    stops: triX,
+    angle: 95,
+    grain: 30,
+    mono: true,
+  },
+  {
+    post: 'the-first-roll',
+    file: 'kitchen-window.jpg',
+    width: 2400,
+    height: 1600,
+    stops: meadow,
+    angle: 30,
+    grain: 22,
+  },
 ];
 
 /** mulberry32: a tiny seeded PRNG. */
@@ -110,7 +224,9 @@ function render(frame: Frame): Buffer {
 
 async function main() {
   const force = process.argv.includes('--force');
-  const root = path.resolve(process.argv.find((a) => a.startsWith('--dir='))?.slice(6) ?? 'fixtures/posts');
+  const root = path.resolve(
+    process.argv.find((a) => a.startsWith('--dir='))?.slice(6) ?? 'fixtures/posts',
+  );
   let made = 0;
   for (const frame of frames) {
     const target = path.join(root, frame.post, frame.file);
@@ -128,7 +244,11 @@ async function main() {
       .toFile(target);
     made++;
   }
-  console.log(made === 0 ? 'Fixture photos are up to date.' : `Made ${made} fixture photo${made === 1 ? '' : 's'}.`);
+  console.log(
+    made === 0
+      ? 'Fixture photos are up to date.'
+      : `Made ${made} fixture photo${made === 1 ? '' : 's'}.`,
+  );
 }
 
 await main();

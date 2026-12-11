@@ -12,29 +12,25 @@ const latest = [...drafts, ...published.slice(0, site.postsOnHome)].map(summariz
 <Base>
   <h1 class="visually-hidden">{site.title}</h1>
   <p class="lede intro">{site.intro}</p>
-  {
-    latest.length > 0 ? (
-      <section class="latest" aria-label="Latest posts">
-        <PostList posts={latest} />
-      </section>
-    ) : (
-      <div class="empty">
-        <p>Nothing here yet.</p>
-        {showDrafts && (
-          <p>
-            <a href="/admin/">Write the first post</a>
-          </p>
-        )}
-      </div>
-    )
-  }
-  {
-    published.length > 0 && (
-      <p class="more">
-        <a href="/archive/">All posts, by year</a>
-      </p>
-    )
-  }
+  {latest.length > 0 ? (
+    <section class="latest" aria-label="Latest posts">
+      <PostList posts={latest} />
+    </section>
+  ) : (
+    <div class="empty">
+      <p>Nothing here yet.</p>
+      {showDrafts && (
+        <p>
+          <a href="/admin/">Write the first post</a>
+        </p>
+      )}
+    </div>
+  )}
+  {published.length > 0 && (
+    <p class="more">
+      <a href="/archive/">All posts, by year</a>
+    </p>
+  )}
 </Base>
 
 <style>

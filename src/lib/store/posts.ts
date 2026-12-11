@@ -117,7 +117,16 @@ export function createStore(options: StoreOptions) {
       return { slug, ...fm, updatedAt };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      return { slug, title: slug, date: null, draft: true, topics: [], description: '', updatedAt, error: message };
+      return {
+        slug,
+        title: slug,
+        date: null,
+        draft: true,
+        topics: [],
+        description: '',
+        updatedAt,
+        error: message,
+      };
     }
   }
 
@@ -208,7 +217,13 @@ export function createStore(options: StoreOptions) {
           slug = `${base.slice(0, 76).replace(/-+$/, '')}-${n}`;
         }
       }
-      const frontmatter: EditableFrontmatter = { title, date: null, topics: [], description: '', draft: true };
+      const frontmatter: EditableFrontmatter = {
+        title,
+        date: null,
+        topics: [],
+        description: '',
+        draft: true,
+      };
       const source = joinFile(newYaml(frontmatter), '');
       await writeFileAtomic(path.join(postDir(slug), INDEX), source);
       return { slug, frontmatter, body: '', version: versionOf(source) };
@@ -261,7 +276,10 @@ export function createStore(options: StoreOptions) {
       const from = postDir(slug);
       if (!(await exists(from))) throw new NotFoundError();
       await mkdir(trashRoot, { recursive: true });
-      const stamp = now().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+      const stamp = now()
+        .toISOString()
+        .replace(/[-:]/g, '')
+        .replace(/\.\d+Z$/, 'Z');
       let name = `${slug}-${stamp}`;
       for (let n = 2; await exists(path.join(trashRoot, name)); n++) name = `${slug}-${stamp}-${n}`;
       const to = resolveInside(trashRoot, name);
@@ -279,7 +297,10 @@ export function createStore(options: StoreOptions) {
         .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
     },
 
-    async addImage(slug: string, file: { filename: string; data: Uint8Array }): Promise<IngestedImage> {
+    async addImage(
+      slug: string,
+      file: { filename: string; data: Uint8Array },
+    ): Promise<IngestedImage> {
       const dir = postDir(slug);
       if (!(await exists(path.join(dir, INDEX)))) throw new NotFoundError();
       return ingestImage(dir, file, options.images);

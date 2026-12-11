@@ -7,7 +7,9 @@ import { tempStore } from './helpers.ts';
 
 /** A JPEG `width`×`height` whose left half is dark, so orientation is checkable. */
 async function jpeg(width: number, height: number, exif?: Exif, orientation?: number) {
-  const left = await sharp({ create: { width: Math.round(width / 2), height, channels: 3, background: '#111' } })
+  const left = await sharp({
+    create: { width: Math.round(width / 2), height, channels: 3, background: '#111' },
+  })
     .png()
     .toBuffer();
   let img = sharp({ create: { width, height, channels: 3, background: '#eee' } }).composite([
@@ -42,7 +44,12 @@ describe('image ingest', () => {
     const { store, slug, dir } = await postWithStore();
     const input = await jpeg(300, 200, {
       IFD0: { Copyright: 'Someone', Make: 'Camera Co' },
-      IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '37/1 33/1 0/1', GPSLongitudeRef: 'E', GPSLongitude: '126/1 58/1 0/1' },
+      IFD3: {
+        GPSLatitudeRef: 'N',
+        GPSLatitude: '37/1 33/1 0/1',
+        GPSLongitudeRef: 'E',
+        GPSLongitude: '126/1 58/1 0/1',
+      },
     });
     const before = await sharp(input).metadata();
     expect(before.exif?.toString('latin1')).toContain('Camera Co');
@@ -65,7 +72,12 @@ describe('image ingest', () => {
     const { store, slug, dir } = await postWithStore();
     const data = await jpeg(100, 100);
     const names = [];
-    for (const filename of ['My Photo (1).JPG', 'My Photo (1).JPG', '../../escape.jpeg', '사진.jpg']) {
+    for (const filename of [
+      'My Photo (1).JPG',
+      'My Photo (1).JPG',
+      '../../escape.jpeg',
+      '사진.jpg',
+    ]) {
       names.push((await store.addImage(slug, { filename, data })).filename);
     }
     expect(names).toEqual(['my-photo-1.jpg', 'my-photo-1-2.jpg', 'escape.jpg', 'photo.jpg']);
@@ -80,20 +92,32 @@ describe('image ingest', () => {
 
   it('keeps PNG only when there is real transparency', async () => {
     const { store, slug } = await postWithStore();
-    const clear = await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0.5 } } })
+    const clear = await sharp({
+      create: { width: 40, height: 40, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0.5 } },
+    })
       .png()
       .toBuffer();
-    const opaque = await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 9, g: 9, b: 9, alpha: 1 } } })
+    const opaque = await sharp({
+      create: { width: 40, height: 40, channels: 4, background: { r: 9, g: 9, b: 9, alpha: 1 } },
+    })
       .png()
       .toBuffer();
-    expect((await store.addImage(slug, { filename: 'clear.png', data: clear })).filename).toBe('clear.png');
-    expect((await store.addImage(slug, { filename: 'opaque.png', data: opaque })).filename).toBe('opaque.jpg');
+    expect((await store.addImage(slug, { filename: 'clear.png', data: clear })).filename).toBe(
+      'clear.png',
+    );
+    expect((await store.addImage(slug, { filename: 'opaque.png', data: opaque })).filename).toBe(
+      'opaque.jpg',
+    );
   });
 
   it('accepts WebP, AVIF and TIFF and saves them as JPEG', async () => {
     const { store, slug } = await postWithStore();
     const base = sharp({ create: { width: 64, height: 48, channels: 3, background: '#357' } });
-    for (const [format, name] of [['webp', 'a.webp'], ['avif', 'b.avif'], ['tiff', 'c.tiff']] as const) {
+    for (const [format, name] of [
+      ['webp', 'a.webp'],
+      ['avif', 'b.avif'],
+      ['tiff', 'c.tiff'],
+    ] as const) {
       const data = await base.clone().toFormat(format).toBuffer();
       const result = await store.addImage(slug, { filename: name, data });
       expect(result.filename).toBe(`${name.split('.')[0]}.jpg`);
@@ -103,17 +127,21 @@ describe('image ingest', () => {
 
   it('rejects HEIC, non-images, oversized files and unknown posts clearly', async () => {
     const { store, slug } = await postWithStore();
-    await expect(store.addImage(slug, { filename: 'IMG_0001.HEIC', data: new Uint8Array(10) })).rejects.toThrow(/HEIC/);
-    await expect(store.addImage(slug, { filename: 'notes.jpg', data: new TextEncoder().encode('hello') })).rejects.toThrow(
-      /isn’t a photo/,
-    );
-    const tiny = await tempStore({ images: { maxLongEdge: 3000, jpegQuality: 88, maxUploadBytes: 100 } });
+    await expect(
+      store.addImage(slug, { filename: 'IMG_0001.HEIC', data: new Uint8Array(10) }),
+    ).rejects.toThrow(/HEIC/);
+    await expect(
+      store.addImage(slug, { filename: 'notes.jpg', data: new TextEncoder().encode('hello') }),
+    ).rejects.toThrow(/isn’t a photo/);
+    const tiny = await tempStore({
+      images: { maxLongEdge: 3000, jpegQuality: 88, maxUploadBytes: 100 },
+    });
     const p = await tiny.create();
     const tooBig = tiny.addImage(p.slug, { filename: 'a.jpg', data: await jpeg(200, 200) });
     await expect(tooBig).rejects.toBeInstanceOf(ImageError);
     await expect(tooBig).rejects.toMatchObject({ status: 413 });
-    await expect(store.addImage('nope', { filename: 'a.jpg', data: await jpeg(10, 10) })).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(
+      store.addImage('nope', { filename: 'a.jpg', data: await jpeg(10, 10) }),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 });

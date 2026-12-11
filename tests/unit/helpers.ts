@@ -16,7 +16,11 @@ export async function tempDir(): Promise<string> {
   return dir;
 }
 
-export const imageOptions = { maxLongEdge: 3000, jpegQuality: 88, maxUploadBytes: 50 * 1024 * 1024 };
+export const imageOptions = {
+  maxLongEdge: 3000,
+  jpegQuality: 88,
+  maxUploadBytes: 50 * 1024 * 1024,
+};
 
 export async function tempStore(options: Partial<StoreOptions> = {}) {
   const root = await tempDir();

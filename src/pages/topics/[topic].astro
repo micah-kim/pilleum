@@ -2,7 +2,13 @@
 import type { GetStaticPaths } from 'astro';
 import PostList from '../../components/PostList.astro';
 import Base from '../../layouts/Base.astro';
-import { publishedPosts, summarize, topicCounts, topicLabel, type Post } from '../../lib/collection.ts';
+import {
+  publishedPosts,
+  summarize,
+  topicCounts,
+  topicLabel,
+  type Post,
+} from '../../lib/collection.ts';
 
 export const getStaticPaths = (async () => {
   const posts = await publishedPosts();
@@ -22,9 +28,13 @@ const label = topicLabel(topic);
 ---
 
 <Base title={label} description={`Posts about ${label}.`}>
-  <p class="kicker"><a href="/topics/">Topics</a></p>
+  <p class="kicker">
+    <a href="/topics/">Topics</a>
+  </p>
   <h1 class="page-title">{label}</h1>
-  <p class="count">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+  <p class="count">
+    {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+  </p>
   <div class="list">
     <PostList posts={posts.map(summarize)} />
   </div>

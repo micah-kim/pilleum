@@ -45,56 +45,64 @@ const body = await renderPostBody(post);
 >
   <Fragment slot="head">
     {summary.date && <meta property="article:published_time" content={summary.date} />}
-    {post.data.topics.map((topic) => <meta property="article:tag" content={topic} />)}
+    {post.data.topics.map((topic) => (
+      <meta property="article:tag" content={topic} />
+    ))}
   </Fragment>
   <article class="post frame">
     <header class="post-header">
-      {summary.draft && <p class="draft-line"><span class="draft-mark">Draft</span></p>}
+      {summary.draft && (
+        <p class="draft-line">
+          <span class="draft-mark">Draft</span>
+        </p>
+      )}
       <h1 class="page-title">{summary.title}</h1>
       <p class="post-meta">
-        {summary.date && <time datetime={summary.date}>{formatDate(summary.date, site.dateLocale)}</time>}
+        {summary.date && (
+          <time datetime={summary.date}>{formatDate(summary.date, site.dateLocale)}</time>
+        )}
         {summary.date && <span aria-hidden="true"> · </span>}
         <span>{summary.minutes} min read</span>
-        {
-          summary.topics.length > 0 && (
-            <>
-              <span aria-hidden="true"> · </span>
-              <span class="post-topics">
-                <span class="visually-hidden">Topics: </span>
-                {summary.topics.map((topic, i) => (
-                  <>
-                    {i > 0 && ', '}
-                    {summary.draft ? topicLabel(topic) : <a href={topicUrl(topic)}>{topicLabel(topic)}</a>}
-                  </>
-                ))}
-              </span>
-            </>
-          )
-        }
+        {summary.topics.length > 0 && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <span class="post-topics">
+              <span class="visually-hidden">Topics: </span>
+              {summary.topics.map((topic, i) => (
+                <>
+                  {i > 0 && ', '}
+                  {summary.draft ? (
+                    topicLabel(topic)
+                  ) : (
+                    <a href={topicUrl(topic)}>{topicLabel(topic)}</a>
+                  )}
+                </>
+              ))}
+            </span>
+          </>
+        )}
       </p>
     </header>
     <div class="prose frame">
       <Fragment set:html={body.html} />
     </div>
   </article>
-  {
-    (older || newer) && (
-      <nav class="post-nav" aria-label="More posts">
-        {older && (
-          <a class="post-nav__link post-nav__older" href={`/posts/${older.id}/`} rel="prev">
-            <span class="post-nav__label">Older</span>
-            <span class="post-nav__title">{older.data.title}</span>
-          </a>
-        )}
-        {newer && (
-          <a class="post-nav__link post-nav__newer" href={`/posts/${newer.id}/`} rel="next">
-            <span class="post-nav__label">Newer</span>
-            <span class="post-nav__title">{newer.data.title}</span>
-          </a>
-        )}
-      </nav>
-    )
-  }
+  {(older || newer) && (
+    <nav class="post-nav" aria-label="More posts">
+      {older && (
+        <a class="post-nav__link post-nav__older" href={`/posts/${older.id}/`} rel="prev">
+          <span class="post-nav__label">Older</span>
+          <span class="post-nav__title">{older.data.title}</span>
+        </a>
+      )}
+      {newer && (
+        <a class="post-nav__link post-nav__newer" href={`/posts/${newer.id}/`} rel="next">
+          <span class="post-nav__label">Newer</span>
+          <span class="post-nav__title">{newer.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
 </Base>
 
 <style>

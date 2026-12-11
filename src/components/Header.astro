@@ -11,15 +11,15 @@ const links = [
 
 <header class="site-header frame">
   <div class="site-header__inner">
-    <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.wordmark}</a>
+    <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      {site.wordmark}
+    </a>
     <nav class="site-nav" aria-label="Site">
-      {
-        links.map((link) => (
-          <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))
-      }
+      {links.map((link) => (
+        <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))}
       <button class="theme-toggle" type="button" data-theme-toggle>
         <span class="theme-toggle__lamp" aria-hidden="true"></span>
         <span class="visually-hidden when-light">Switch to dark mode</span>

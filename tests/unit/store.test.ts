@@ -18,14 +18,24 @@ describe('create', () => {
     const store = await tempStore();
     const post = await store.create();
     expect(post.slug).toBe('untitled');
-    expect(await readFile(file(store.root, 'untitled'), 'utf8')).toBe('---\ntitle: ""\ndraft: true\n---\n\n');
-    expect(post.frontmatter).toEqual({ title: '', date: null, topics: [], description: '', draft: true });
+    expect(await readFile(file(store.root, 'untitled'), 'utf8')).toBe(
+      '---\ntitle: ""\ndraft: true\n---\n\n',
+    );
+    expect(post.frontmatter).toEqual({
+      title: '',
+      date: null,
+      topics: [],
+      description: '',
+      draft: true,
+    });
   });
 
   it('derives the slug from a title and never reuses a folder', async () => {
     const store = await tempStore();
     expect((await store.create({ title: 'On Grain & Waiting' })).slug).toBe('on-grain-and-waiting');
-    expect((await store.create({ title: 'On Grain & Waiting' })).slug).toBe('on-grain-and-waiting-2');
+    expect((await store.create({ title: 'On Grain & Waiting' })).slug).toBe(
+      'on-grain-and-waiting-2',
+    );
     expect((await store.create()).slug).toBe('untitled');
     expect((await store.create()).slug).toBe('untitled-2');
   });
@@ -35,7 +45,10 @@ describe('read and list', () => {
   it('reads frontmatter, body and version', async () => {
     const store = await tempStore();
     await mkdir(path.join(store.root, 'posts', 'hello'), { recursive: true });
-    await writeFile(file(store.root, 'hello'), '---\ntitle: Hello\ndate: 2026-01-02\n---\n\nHi there.\n');
+    await writeFile(
+      file(store.root, 'hello'),
+      '---\ntitle: Hello\ndate: 2026-01-02\n---\n\nHi there.\n',
+    );
     const post = await store.read('hello');
     expect(post.frontmatter).toMatchObject({ title: 'Hello', date: '2026-01-02', draft: false });
     expect(post.body).toBe('Hi there.\n');
@@ -93,13 +106,24 @@ describe('update', () => {
   it('rejects a save based on an old version', async () => {
     const store = await tempStore();
     const post = await store.create({ title: 'First' });
-    await writeFile(file(store.root, 'first'), '---\ntitle: Changed in Obsidian\ndraft: true\n---\n\nTheirs\n');
-    const attempt = store.update(post.slug, { frontmatter: post.frontmatter, body: 'Mine', baseVersion: post.version });
+    await writeFile(
+      file(store.root, 'first'),
+      '---\ntitle: Changed in Obsidian\ndraft: true\n---\n\nTheirs\n',
+    );
+    const attempt = store.update(post.slug, {
+      frontmatter: post.frontmatter,
+      body: 'Mine',
+      baseVersion: post.version,
+    });
     await expect(attempt).rejects.toBeInstanceOf(ConflictError);
     const current = await store.read(post.slug);
     expect(current.body).toBe('Theirs\n');
     // “Keep mine”: save again on top of the version now on disk.
-    await store.update(post.slug, { frontmatter: post.frontmatter, body: 'Mine', baseVersion: current.version });
+    await store.update(post.slug, {
+      frontmatter: post.frontmatter,
+      body: 'Mine',
+      baseVersion: current.version,
+    });
     expect((await store.read(post.slug)).body).toBe('Mine');
   });
 
@@ -107,7 +131,11 @@ describe('update', () => {
     const store = await tempStore();
     const post = await store.create();
     const error = await store
-      .update(post.slug, { frontmatter: { ...post.frontmatter, draft: false }, body: '', baseVersion: post.version })
+      .update(post.slug, {
+        frontmatter: { ...post.frontmatter, draft: false },
+        body: '',
+        baseVersion: post.version,
+      })
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as ValidationError).fieldErrors).toEqual({
@@ -120,7 +148,11 @@ describe('update', () => {
     const store = await tempStore();
     const post = await store.create({ title: 'Photos' });
     const body = '![A lake](./lake.jpg)\n\n![](./missing.jpg)\n';
-    const saved = await store.update(post.slug, { frontmatter: post.frontmatter, body, baseVersion: post.version });
+    const saved = await store.update(post.slug, {
+      frontmatter: post.frontmatter,
+      body,
+      baseVersion: post.version,
+    });
     expect(saved.errors).toEqual(['Missing photo: lake.jpg', 'Missing photo: missing.jpg']);
     expect(saved.warnings).toEqual(['One photo has no description (alt text)']);
     const publish = store.update(post.slug, {
@@ -135,7 +167,11 @@ describe('update', () => {
     const store = await tempStore();
     const post = await store.create({ title: 'Same' });
     const before = await readFile(file(store.root, 'same'), 'utf8');
-    const saved = await store.update(post.slug, { frontmatter: post.frontmatter, body: '', baseVersion: post.version });
+    const saved = await store.update(post.slug, {
+      frontmatter: post.frontmatter,
+      body: '',
+      baseVersion: post.version,
+    });
     expect(saved.version).toBe(post.version);
     expect(await readFile(file(store.root, 'same'), 'utf8')).toBe(before);
   });
@@ -147,7 +183,10 @@ describe('rename', () => {
     const post = await store.create({ title: 'Old name' });
     await writeFile(path.join(store.root, 'posts', post.slug, 'a.jpg'), 'x');
     expect(await store.rename(post.slug, 'new-name')).toEqual({ slug: 'new-name' });
-    expect(await readdir(path.join(store.root, 'posts', 'new-name'))).toEqual(['a.jpg', 'index.md']);
+    expect(await readdir(path.join(store.root, 'posts', 'new-name'))).toEqual([
+      'a.jpg',
+      'index.md',
+    ]);
     await expect(store.read('old-name')).rejects.toBeInstanceOf(NotFoundError);
   });
 
@@ -165,10 +204,17 @@ describe('trash', () => {
   it('moves the post to .trash/<slug>-<timestamp>/ and never deletes it', async () => {
     const store = await tempStore({ now: () => new Date('2026-12-11T20:30:12.345Z') });
     const post = await store.create({ title: 'Gone' });
-    expect(await store.trash(post.slug)).toEqual({ trashedTo: path.join('.trash', 'gone-20261211T203012Z') });
+    expect(await store.trash(post.slug)).toEqual({
+      trashedTo: path.join('.trash', 'gone-20261211T203012Z'),
+    });
     await store.create({ title: 'Gone' });
-    expect((await store.trash('gone')).trashedTo).toBe(path.join('.trash', 'gone-20261211T203012Z-2'));
-    const kept = await readFile(path.join(store.root, '.trash', 'gone-20261211T203012Z', 'index.md'), 'utf8');
+    expect((await store.trash('gone')).trashedTo).toBe(
+      path.join('.trash', 'gone-20261211T203012Z-2'),
+    );
+    const kept = await readFile(
+      path.join(store.root, '.trash', 'gone-20261211T203012Z', 'index.md'),
+      'utf8',
+    );
     expect(kept).toContain('title: Gone');
     expect(await store.list()).toEqual([]);
   });
@@ -177,7 +223,11 @@ describe('trash', () => {
 describe('topics', () => {
   it('counts topics across posts', async () => {
     const store = await tempStore();
-    for (const [title, topics] of [['A', ['film', 'life']], ['B', ['film']], ['C', []]] as const) {
+    for (const [title, topics] of [
+      ['A', ['film', 'life']],
+      ['B', ['film']],
+      ['C', []],
+    ] as const) {
       const post = await store.create({ title });
       await store.update(post.slug, {
         frontmatter: { ...post.frontmatter, topics: [...topics] },

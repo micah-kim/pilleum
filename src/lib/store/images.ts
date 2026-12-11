@@ -59,17 +59,17 @@ export async function ingestImage(
 
   const transparent = metadata.hasAlpha === true && !(await sharp(data).stats()).isOpaque;
 
-  let pipeline = sharp(data, { failOn: 'error' })
-    .autoOrient()
-    .resize({
-      width: options.maxLongEdge,
-      height: options.maxLongEdge,
-      fit: 'inside',
-      withoutEnlargement: true,
-    });
+  let pipeline = sharp(data, { failOn: 'error' }).autoOrient().resize({
+    width: options.maxLongEdge,
+    height: options.maxLongEdge,
+    fit: 'inside',
+    withoutEnlargement: true,
+  });
   pipeline = transparent
     ? pipeline.png({ compressionLevel: 9 })
-    : pipeline.flatten({ background: '#ffffff' }).jpeg({ quality: options.jpegQuality, mozjpeg: true });
+    : pipeline
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: options.jpegQuality, mozjpeg: true });
 
   let output: { data: Buffer; info: OutputInfo };
   try {

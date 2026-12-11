@@ -20,7 +20,8 @@ const base: EditableFrontmatter = {
 
 describe('splitFile / joinFile', () => {
   it('round-trips a typical file byte for byte', () => {
-    const source = '---\ntitle: Hello\ndraft: true\n---\n\nBody line one.\n\n  Indented, trailing spaces.  \n';
+    const source =
+      '---\ntitle: Hello\ndraft: true\n---\n\nBody line one.\n\n  Indented, trailing spaces.  \n';
     const parts = splitFile(source);
     expect(parts.yaml).toBe('title: Hello\ndraft: true\n');
     expect(parts.separator).toBe('\n');
@@ -43,7 +44,10 @@ describe('splitFile / joinFile', () => {
   });
 
   it('treats a file without fences as all body', () => {
-    expect(splitFile('Just text\n---\nmore')).toMatchObject({ hasFrontmatter: false, body: 'Just text\n---\nmore' });
+    expect(splitFile('Just text\n---\nmore')).toMatchObject({
+      hasFrontmatter: false,
+      body: 'Just text\n---\nmore',
+    });
   });
 
   it('does not end the frontmatter at a --- inside a value', () => {
@@ -75,13 +79,20 @@ describe('newYaml', () => {
 
 describe('updateYaml', () => {
   it('returns the original text untouched when nothing changed', () => {
-    const yaml = 'title:   On grain and waiting   # spacing kept\ndate: 2026-12-11\ntopics: [film, life]\ndescription: One quiet sentence.\ndraft: true\n';
+    const yaml =
+      'title:   On grain and waiting   # spacing kept\ndate: 2026-12-11\ntopics: [film, life]\ndescription: One quiet sentence.\ndraft: true\n';
     expect(updateYaml(yaml, base)).toBe(yaml);
   });
 
   it('keeps unknown keys, their order and comments', () => {
     const yaml = '# my note\ntitle: Old\nmood: calm # keep me\ndraft: true\n';
-    const out = updateYaml(yaml, { ...base, title: 'New', topics: [], description: '', date: null });
+    const out = updateYaml(yaml, {
+      ...base,
+      title: 'New',
+      topics: [],
+      description: '',
+      date: null,
+    });
     expect(out).toBe('# my note\ntitle: New\nmood: calm # keep me\ndraft: true\n');
   });
 
@@ -95,14 +106,22 @@ describe('updateYaml', () => {
 
   it('removes keys that were emptied', () => {
     const yaml = 'title: Hi\ndate: 2026-12-11\ntopics: [film]\ndescription: Words\ndraft: false\n';
-    const out = updateYaml(yaml, { title: 'Hi', date: '2026-12-11', topics: [], description: '', draft: false });
+    const out = updateYaml(yaml, {
+      title: 'Hi',
+      date: '2026-12-11',
+      topics: [],
+      description: '',
+      draft: false,
+    });
     expect(out).toBe('title: Hi\ndate: 2026-12-11\ndraft: false\n');
   });
 });
 
 describe('toEditable', () => {
   it('fills every key and normalises loose values', () => {
-    expect(toEditable({ title: 2026, topics: 'Film, Life', date: new Date(Date.UTC(2026, 0, 5)) })).toEqual({
+    expect(
+      toEditable({ title: 2026, topics: 'Film, Life', date: new Date(Date.UTC(2026, 0, 5)) }),
+    ).toEqual({
       title: '2026',
       date: '2026-01-05',
       topics: ['film', 'life'],

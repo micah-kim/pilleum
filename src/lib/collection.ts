@@ -72,7 +72,8 @@ export function byYear(posts: Post[]): Array<{ year: number; posts: Post[] }> {
 /** Every topic on a published post, with how many posts use it. */
 export function topicCounts(posts: Post[]): Array<{ topic: string; count: number }> {
   const counts = new Map<string, number>();
-  for (const post of posts) for (const topic of post.data.topics) counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  for (const post of posts)
+    for (const topic of post.data.topics) counts.set(topic, (counts.get(topic) ?? 0) + 1);
   return [...counts]
     .map(([topic, count]) => ({ topic, count }))
     .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));

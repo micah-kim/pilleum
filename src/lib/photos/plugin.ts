@@ -57,7 +57,8 @@ function localPhoto(node: Node): PhotoData | null {
 
 /** A paragraph that holds nothing but photos (and the line breaks between them). */
 function isPhotoParagraph(node: Node | undefined): node is Node & { children: Node[] } {
-  if (!node || node.type !== 'element' || node.tagName !== 'p' || !node.children?.length) return false;
+  if (!node || node.type !== 'element' || node.tagName !== 'p' || !node.children?.length)
+    return false;
   let photos = 0;
   for (const child of node.children) {
     if (localPhoto(child)) photos++;
@@ -81,11 +82,20 @@ export const photoPlugin = {
   name: 'pilleum-photos',
   element: {
     filter: ['p', 'img'],
-    visit(node: Node, ctx: { replaceNode(node: Node, next: Node | Node[]): void; parent(node: Node): Node | undefined }) {
+    visit(
+      node: Node,
+      ctx: {
+        replaceNode(node: Node, next: Node | Node[]): void;
+        parent(node: Node): Node | undefined;
+      },
+    ) {
       if (node.tagName === 'p') {
         if (!isPhotoParagraph(node)) return;
         const photos = node.children.map(localPhoto).filter((p): p is PhotoData => p !== null);
-        ctx.replaceNode(node, photos.map((photo) => placeholder(photo, true)));
+        ctx.replaceNode(
+          node,
+          photos.map((photo) => placeholder(photo, true)),
+        );
         return;
       }
       const photo = localPhoto(node);

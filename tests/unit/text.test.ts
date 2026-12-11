@@ -17,7 +17,9 @@ describe('htmlToText', () => {
   });
 
   it('decodes numeric and named entities', () => {
-    expect(decodeEntities('&#x2014; &#8211; &hellip; &quot;q&quot; &unknown;')).toBe('— – … "q" &unknown;');
+    expect(decodeEntities('&#x2014; &#8211; &hellip; &quot;q&quot; &unknown;')).toBe(
+      '— – … "q" &unknown;',
+    );
   });
 });
 
@@ -41,7 +43,8 @@ describe('excerpts', () => {
   });
 
   it('otherwise uses the first paragraph with words in it', () => {
-    const html = '<p><pilleum-photo data-photo="x"></pilleum-photo></p><p>First words here.</p><p>Second.</p>';
+    const html =
+      '<p><pilleum-photo data-photo="x"></pilleum-photo></p><p>First words here.</p><p>Second.</p>';
     expect(firstParagraph(html)).toBe('First words here.');
     expect(excerpt(undefined, html)).toBe('First words here.');
   });

@@ -37,7 +37,10 @@ export const frontmatterSchema = z
         'Topics are a list, like [film, life]',
       ),
     ),
-    description: z.preprocess(blankToUndefined, z.string('The description must be text').trim().optional()),
+    description: z.preprocess(
+      blankToUndefined,
+      z.string('The description must be text').trim().optional(),
+    ),
     draft: z.preprocess((value) => value ?? false, z.boolean('draft is true or false')),
   })
   .superRefine((post, ctx) => {
@@ -55,8 +58,7 @@ export type Frontmatter = z.output<typeof frontmatterSchema>;
 export type FieldErrors = Partial<Record<FrontmatterKey | 'slug' | 'body', string>>;
 
 export type FrontmatterResult =
-  | { ok: true; data: Frontmatter }
-  | { ok: false; fieldErrors: FieldErrors };
+  { ok: true; data: Frontmatter } | { ok: false; fieldErrors: FieldErrors };
 
 /** Validate raw frontmatter and report the first problem with each field. */
 export function validateFrontmatter(raw: unknown): FrontmatterResult {

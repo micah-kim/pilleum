@@ -1,5 +1,14 @@
 import { createHash } from 'node:crypto';
-import { Document, isMap, isScalar, Pair, parseDocument, Scalar, YAMLMap, type ToStringOptions } from 'yaml';
+import {
+  Document,
+  isMap,
+  isScalar,
+  Pair,
+  parseDocument,
+  Scalar,
+  YAMLMap,
+  type ToStringOptions,
+} from 'yaml';
 import { toIsoDate } from '../dates.ts';
 import { FRONTMATTER_KEYS, type FrontmatterKey } from '../schema.ts';
 import { slugify } from '../slug.ts';
@@ -62,7 +71,11 @@ export function parseYaml(yaml: string): Document {
   const doc = parseDocument(yaml, { schema: 'core' });
   const error = doc.errors[0];
   if (error) {
-    throw new StoreError(`The frontmatter isn’t valid YAML: ${error.message.split('\n')[0]}`, 422, 'bad-yaml');
+    throw new StoreError(
+      `The frontmatter isn’t valid YAML: ${error.message.split('\n')[0]}`,
+      422,
+      'bad-yaml',
+    );
   }
   if (doc.contents !== null && !isMap(doc.contents)) {
     throw new StoreError('The frontmatter should be a list of key: value lines', 422, 'bad-yaml');

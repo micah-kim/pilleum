@@ -10,23 +10,23 @@ const years = byYear(await publishedPosts());
 <Base title="Archive" description={`Every post on ${site.title}, by year.`}>
   <h1 class="page-title">Archive</h1>
   {years.length === 0 && <p class="muted empty">Nothing here yet.</p>}
-  {
-    years.map(({ year, posts }) => (
-      <section class="year" aria-labelledby={`year-${year}`}>
-        <h2 id={`year-${year}`} class="year__title">
-          {year}
-        </h2>
-        <ol class="year__posts" role="list">
-          {posts.map((post) => (
-            <li>
-              <time datetime={post.data.date}>{formatDayMonth(post.data.date!, site.dateLocale)}</time>
-              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))
-  }
+  {years.map(({ year, posts }) => (
+    <section class="year" aria-labelledby={`year-${year}`}>
+      <h2 id={`year-${year}`} class="year__title">
+        {year}
+      </h2>
+      <ol class="year__posts" role="list">
+        {posts.map((post) => (
+          <li>
+            <time datetime={post.data.date}>
+              {formatDayMonth(post.data.date!, site.dateLocale)}
+            </time>
+            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
 </Base>
 
 <style>

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDayMonth, isIsoDate, todayIso, toIsoDate, yearOf } from '../../src/lib/dates.ts';
+import {
+  formatDate,
+  formatDayMonth,
+  isIsoDate,
+  todayIso,
+  toIsoDate,
+  yearOf,
+} from '../../src/lib/dates.ts';
 import { findImages } from '../../src/lib/markdown-images.ts';
 import { validateFrontmatter } from '../../src/lib/schema.ts';
 import { isSlug, slugify, uniqueSlug } from '../../src/lib/slug.ts';
@@ -61,15 +68,25 @@ describe('dates', () => {
 
 describe('frontmatter schema', () => {
   it('accepts a published post and normalises it', () => {
-    const result = validateFrontmatter({ title: ' Hi ', date: new Date(Date.UTC(2026, 0, 2)), topics: ['Film'] });
-    expect(result).toEqual({ ok: true, data: { title: 'Hi', date: '2026-01-02', topics: ['film'], draft: false } });
+    const result = validateFrontmatter({
+      title: ' Hi ',
+      date: new Date(Date.UTC(2026, 0, 2)),
+      topics: ['Film'],
+    });
+    expect(result).toEqual({
+      ok: true,
+      data: { title: 'Hi', date: '2026-01-02', topics: ['film'], draft: false },
+    });
   });
 
   it('lets drafts be unfinished but not published posts', () => {
     expect(validateFrontmatter({ title: '', draft: true }).ok).toBe(true);
     expect(validateFrontmatter({ title: '' })).toEqual({
       ok: false,
-      fieldErrors: { title: 'A published post needs a title', date: 'A published post needs a date' },
+      fieldErrors: {
+        title: 'A published post needs a title',
+        date: 'A published post needs a date',
+      },
     });
     expect(validateFrontmatter({ title: 'x', date: '2026-02-30' })).toMatchObject({
       ok: false,
