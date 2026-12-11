@@ -13,4 +13,5 @@ export type {
 } from './posts.ts';
 export type { EditableFrontmatter } from './frontmatter.ts';
 export type { IngestedImage, ImageOptions } from './images.ts';
+export { checkContent, type PostReport } from './check.ts';
 export * from './errors.ts';
