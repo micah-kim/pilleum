@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# deleted posts land here; restore by moving a folder back into content/posts
+content/.trash/
+
+# fixture photos are generated (pnpm fixtures); only the Markdown is tracked
+fixtures/posts/**/*.jpg
+fixtures/posts/**/*.png
+
+# test output
+.e2e/
+test-results/
+playwright-report/
+coverage/
+
+# editors and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+*.log

@@ -1,0 +1,6 @@
+# Writing is Micah's: never reformat it.
+content/
+fixtures/posts/
+dist/
+.astro/
+pnpm-lock.yaml
