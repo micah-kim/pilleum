@@ -1,5 +1,6 @@
 ---
 import { site } from '../site.config.ts';
+import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
 const links = [
@@ -20,11 +21,7 @@ const links = [
           {link.label}
         </a>
       ))}
-      <button class="theme-toggle" type="button" data-theme-toggle>
-        <span class="theme-toggle__lamp" aria-hidden="true"></span>
-        <span class="visually-hidden when-light">Switch to dark mode</span>
-        <span class="visually-hidden when-dark">Switch to light mode</span>
-      </button>
+      <ThemeToggle />
     </nav>
   </div>
 </header>

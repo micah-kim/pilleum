@@ -1,0 +1,95 @@
+---
+/** /admin/: every post, drafts first. */
+import { formatDate, todayIso } from '../../../src/lib/dates.ts';
+import { site } from '../../../src/site.config.ts';
+import ThemeToggle from '../../../src/components/ThemeToggle.astro';
+import DeskLayout from '../components/DeskLayout.astro';
+import { refuse } from '../security.ts';
+import { store } from '../store.ts';
+
+export const prerender = false;
+
+const refused = refuse(Astro.request);
+if (refused) return refused;
+
+const posts = await store.list();
+const today = todayIso();
+const edited = (iso: string) => {
+  const day = todayIso(new Date(iso));
+  return day === today ? 'today' : formatDate(day, site.dateLocale);
+};
+---
+
+<DeskLayout title="Posts">
+  <header class="desk-bar">
+    <a class="desk-bar__home wordmark" href="/admin/" aria-current="page">
+      {site.wordmark}
+    </a>
+    <div class="desk-bar__actions">
+      <a class="desk-bar__link" href="/">
+        View site
+      </a>
+      <ThemeToggle />
+    </div>
+  </header>
+  <main class="desk-list" id="main">
+    <div class="desk-list__head">
+      <h1 class="page-title">Posts</h1>
+      <button class="button button--primary" type="button" data-new-post>
+        New post
+      </button>
+    </div>
+    <p class="desk-notice" role="status" data-notice hidden></p>
+    {posts.length > 0 && (
+      <div class="desk-list__filter">
+        <label class="visually-hidden" for="filter">
+          Filter posts
+        </label>
+        <input
+          id="filter"
+          class="desk-input"
+          type="search"
+          placeholder="Filter"
+          autocomplete="off"
+          spellcheck="false"
+          data-filter
+          data-search-input
+        />
+        <p class="desk-list__count" aria-live="polite" data-count />
+      </div>
+    )}
+    {posts.length === 0 ? (
+      <p class="desk-empty">Nothing here yet. Start with New post.</p>
+    ) : (
+      <ol class="desk-posts" role="list">
+        {posts.map((post) => (
+          <li
+            data-post={[post.title, post.slug, ...post.topics, post.draft ? 'draft' : 'published']
+              .join(' ')
+              .toLowerCase()}
+          >
+            <a class="desk-posts__link" href={`/admin/edit/${post.slug}/`}>
+              <span class="desk-posts__title">{post.title || 'Untitled'}</span>
+              <span class="desk-posts__meta">
+                {post.error ? (
+                  <span class="desk-posts__error">Can’t read this file: {post.error}</span>
+                ) : post.draft ? (
+                  <>
+                    <span class="draft-mark">Draft</span>
+                    <span>edited {edited(post.updatedAt)}</span>
+                  </>
+                ) : (
+                  <span>{post.date ? formatDate(post.date, site.dateLocale) : 'No date'}</span>
+                )}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+  </main>
+</DeskLayout>
+
+<script>
+  import '../client/list.ts';
+</script>

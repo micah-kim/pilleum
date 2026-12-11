@@ -69,6 +69,8 @@ export default defineConfig({
     },
   ],
   vite: {
+    // Bundled up front, so the first visit to /search/ doesn't cause a reload.
+    optimizeDeps: { include: ['minisearch'] },
     resolve: { alias: { '@content': content } },
     // Let the dev server read photos from a content folder outside the project.
     server: { fs: { allow: [process.cwd(), content] } },

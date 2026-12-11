@@ -1,0 +1,230 @@
+---
+/** /admin/edit/<slug>/: the editor, with the real page as a preview beside it. */
+import ThemeToggle from '../../../src/components/ThemeToggle.astro';
+import { NotFoundError, StoreError, UnsafePathError } from '../../../src/lib/store/index.ts';
+import DeskLayout from '../components/DeskLayout.astro';
+import { refuse } from '../security.ts';
+import { store } from '../store.ts';
+
+export const prerender = false;
+
+const refused = refuse(Astro.request);
+if (refused) return refused;
+
+const slug = Astro.params.slug ?? '';
+let problem: string | null = null;
+let data: Awaited<ReturnType<typeof load>> | null = null;
+
+async function load(slug: string) {
+  const post = await store.read(slug);
+  const issues = await store.issues(slug);
+  const topics = await store.topics();
+  return { post, ...issues, topics };
+}
+
+try {
+  data = await load(slug);
+} catch (error) {
+  if (error instanceof NotFoundError || error instanceof UnsafePathError) {
+    Astro.response.status = 404;
+    problem = `There’s no post called “${slug}”.`;
+  } else if (error instanceof StoreError) {
+    Astro.response.status = error.status;
+    problem = `This post can’t be opened here: ${error.message}. Fix it in a text editor (content/posts/${slug}/index.md), then reload.`;
+  } else {
+    throw error;
+  }
+}
+
+// Inlined for the editor script; < is escaped so the text can't end the tag.
+const json = data
+  ? JSON.stringify({ post: data.post, errors: data.errors, warnings: data.warnings }).replace(
+      /</g,
+      '\\u003c',
+    )
+  : '';
+const fm = data?.post.frontmatter;
+---
+
+<DeskLayout title={fm ? fm.title || 'Untitled' : 'Not found'}>
+  <header class="desk-bar">
+    <a class="desk-bar__link" href="/admin/" data-back>
+      Posts
+    </a>
+    {data && <p class="desk-status" data-status />}
+    <div class="desk-bar__actions">
+      {data && (
+        <>
+          <span class="desk-state" data-state />
+          <button class="button button--primary" type="button" data-publish>
+            Publish
+          </button>
+        </>
+      )}
+      <ThemeToggle />
+    </div>
+  </header>
+
+  {!data || !fm ? (
+    <main class="desk-list" id="main">
+      <h1 class="page-title">Can’t open this post</h1>
+      <p>{problem}</p>
+      <p>
+        <a href="/admin/">Back to all posts</a>
+      </p>
+    </main>
+  ) : (
+    <>
+      <p class="visually-hidden" role="status" data-announce />
+      <div class="desk-banner" role="alert" data-conflict hidden>
+        <p>This post changed on disk.</p>
+        <button class="button" type="button" data-reload>
+          Reload
+        </button>
+        <button class="button" type="button" data-keep>
+          Keep mine
+        </button>
+      </div>
+
+      <div class="desk-tabs" role="tablist" aria-label="Editor">
+        <button
+          id="tab-write"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-write"
+        >
+          Write
+        </button>
+        <button
+          id="tab-preview"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-preview"
+          tabindex="-1"
+        >
+          Preview
+        </button>
+      </div>
+
+      <main class="desk-workspace" id="main" data-workspace data-tab="write">
+        <section class="desk-write" id="panel-write" role="tabpanel" aria-labelledby="tab-write">
+          <div class="desk-write__inner">
+            <label class="visually-hidden" for="title">
+              Title
+            </label>
+            <textarea
+              id="title"
+              class="desk-title"
+              rows="1"
+              placeholder="Title"
+              spellcheck="true"
+              aria-describedby="title-error"
+              set:text={fm.title}
+            />
+            <p class="field-error" id="title-error" hidden />
+
+            <div class="desk-meta">
+              <div class="field field--topics" data-topics>
+                <label for="topics">Topics</label>
+                <div class="chips">
+                  <ul class="chips__list" role="list" data-chips />
+                  <input
+                    id="topics"
+                    class="desk-input chips__input"
+                    list="topic-options"
+                    placeholder="add a topic"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  />
+                </div>
+                <datalist id="topic-options">
+                  {data.topics.map(({ topic }) => (
+                    <option value={topic} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div class="field">
+                <label for="date">Date</label>
+                <input
+                  id="date"
+                  class="desk-input"
+                  type="date"
+                  value={fm.date ?? ''}
+                  aria-describedby="date-hint date-error"
+                />
+                <span class="field-hint" id="date-hint" />
+                <p class="field-error" id="date-error" hidden />
+              </div>
+
+              <div class="field">
+                <label for="slug">Address</label>
+                <span class="slug">
+                  <span class="slug__prefix" aria-hidden="true">
+                    /posts/
+                  </span>
+                  <input
+                    id="slug"
+                    class="desk-input slug__input"
+                    value={data.post.slug}
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    aria-describedby="slug-error"
+                  />
+                </span>
+                <p class="field-error" id="slug-error" hidden />
+              </div>
+
+              <div class="field field--wide">
+                <label for="description">Description</label>
+                <input
+                  id="description"
+                  class="desk-input"
+                  value={fm.description}
+                  placeholder="One line for lists and link previews (optional)"
+                  aria-describedby="description-error"
+                />
+                <p class="field-error" id="description-error" hidden />
+              </div>
+            </div>
+
+            <div class="desk-body" data-body />
+
+            <div class="desk-foot">
+              <button class="quiet" type="button" data-add-photos>
+                Add photos
+              </button>
+              <input type="file" accept="image/*,.heic,.heif" multiple hidden data-file-input />
+              <p class="desk-hint">
+                <kbd data-mod>⌘</kbd>S save · <kbd data-mod>⌘</kbd>B bold · <kbd data-mod>⌘</kbd>I
+                italic · <kbd data-mod>⌘</kbd>K link · drop or paste photos anywhere
+              </p>
+              <button class="quiet quiet--away" type="button" data-trash>
+                Move to trash
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="desk-preview"
+          id="panel-preview"
+          role="tabpanel"
+          aria-labelledby="tab-preview"
+        >
+          <iframe title="Preview of the post" src={`/posts/${data.post.slug}/`} data-preview />
+        </section>
+      </main>
+
+      <script type="application/json" id="editor-data" set:html={json} />
+    </>
+  )}
+</DeskLayout>
+
+<script>
+  if (document.getElementById('editor-data')) import('../client/editor.ts');
+</script>

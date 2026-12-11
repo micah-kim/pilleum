@@ -1,0 +1,35 @@
+---
+/**
+ * The writing desk's page shell: the site's tokens and type, no site header.
+ * Only ever rendered under astro dev.
+ */
+import { Font } from 'astro:assets';
+import ThemeScript from '../../../src/components/ThemeScript.astro';
+import noReload from '../client/no-reload.js?raw';
+import '../../../src/styles/tokens.css';
+import '../../../src/styles/base.css';
+import '../styles/desk.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <script is:inline set:html={noReload} />
+    <ThemeScript />
+    <title>{title} · Desk</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-serif" preload={[{ style: 'normal' }]} />
+  </head>
+  <body class="desk">
+    <slot />
+  </body>
+</html>
