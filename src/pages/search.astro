@@ -1,0 +1,153 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config.ts';
+---
+
+<Base title="Search" description={`Search everything on ${site.title}.`}>
+  <h1 class="page-title">Search</h1>
+  <form
+    class="search"
+    role="search"
+    action="/search/"
+    method="get"
+    data-search
+    data-locale={site.dateLocale}
+  >
+    <label class="visually-hidden" for="q">
+      Search the writing
+    </label>
+    <input
+      id="q"
+      name="q"
+      type="search"
+      placeholder="Search the writing"
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      autofocus
+      data-search-input
+    />
+  </form>
+  <p class="status" role="status" aria-live="polite" data-status></p>
+  <ol class="results" role="list" data-results></ol>
+  <noscript>
+    <p class="no-script">
+      Search needs JavaScript, which is turned off. Every post is listed in the{' '}
+      <a href="/archive/">archive</a>.
+    </p>
+  </noscript>
+  <p class="hint">
+    Press <kbd>/</kbd> on any page to come here.
+  </p>
+</Base>
+
+<script>
+  import '../scripts/search.ts';
+</script>
+
+<style>
+  .search {
+    margin-top: var(--space-xl);
+  }
+
+  .search input {
+    width: 100%;
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-muted);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: max(1rem, var(--step-1));
+    appearance: none;
+  }
+
+  .search input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .search input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--color-accent);
+    box-shadow: 0 1px 0 0 var(--color-accent);
+  }
+
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .status {
+    min-height: 1.6em;
+    margin-top: var(--space-s);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  .results {
+    margin: var(--space-l) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .results :global(li + li) {
+    margin-top: var(--space-l);
+  }
+
+  .results :global(.result) {
+    display: block;
+    text-decoration: none;
+  }
+
+  .results :global(.result__title) {
+    display: block;
+    font-size: var(--step-1);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .results :global(.result:hover .result__title) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .results :global(.result__date) {
+    display: block;
+    margin-top: var(--space-2xs);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  .results :global(.result__snippet) {
+    display: block;
+    margin-top: var(--space-2xs);
+    color: var(--color-muted);
+  }
+
+  .results :global(mark) {
+    padding: 0 0.08em;
+    border-radius: 2px;
+    background: var(--color-mark);
+    color: var(--color-text);
+  }
+
+  .no-script {
+    margin-top: var(--space-m);
+  }
+
+  .hint {
+    margin-top: var(--space-3xl);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  kbd {
+    padding: 0 0.35em;
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.9em;
+  }
+</style>

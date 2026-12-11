@@ -4,3 +4,4 @@ fixtures/posts/
 dist/
 .astro/
 pnpm-lock.yaml
+src/scripts/theme.min.js
