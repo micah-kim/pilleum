@@ -54,7 +54,7 @@ function escapeRegExp(text: string): string {
  * Returned as parts, so the page can build it with textContent (never HTML).
  */
 export function snippet(text: string, terms: string[], radius = 90): SnippetPart[] {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = asSentences(text);
   if (!clean) return [];
   const folded = processTerm(clean);
   // processTerm keeps one character per character for Latin text, so offsets line up.
@@ -84,6 +84,9 @@ export function snippet(text: string, terms: string[], radius = 90): SnippetPart
     end = space > first ? space : end;
   }
 
+  // Cut short mid-clause: drop the comma or colon the ellipsis stands in for.
+  if (end < clean.length && /[,;:]$/.test(clean.slice(start, end)) && end - 1 > first) end -= 1;
+
   const parts: SnippetPart[] = [];
   if (start > 0) parts.push({ text: '…', match: false });
   let cursor = start;
@@ -96,6 +99,27 @@ export function snippet(text: string, terms: string[], radius = 90): SnippetPart
     cursor = b;
   }
   if (cursor < end) parts.push({ text: clean.slice(cursor, end), match: false });
-  if (end < clean.length) parts.push({ text: '…', match: false });
+  if (end < clean.length && !SENTENCE_END.test(clean.slice(start, end))) {
+    parts.push({ text: '…', match: false });
+  }
   return parts;
+}
+
+/** Ends a sentence: . ! ? or …, perhaps followed by a closing quote or bracket. */
+const SENTENCE_END = /[.!?…]["'”’)]*$/;
+
+/**
+ * One line of prose from text with a line per block: a heading or list item
+ * that doesn't end in punctuation gets a full stop, so it doesn't run into
+ * the next sentence (“Thirty-six chances A roll has…”).
+ */
+function asSentences(text: string): string {
+  return text
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .map((line, i, lines) =>
+      i < lines.length - 1 && !/[.!?…:;,]["'”’)]*$/.test(line) ? `${line}.` : line,
+    )
+    .join(' ');
 }

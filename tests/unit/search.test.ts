@@ -81,16 +81,27 @@ describe('snippet', () => {
   it('shows a window around the first match, with matches marked', () => {
     const parts = snippet(text, ['grain'], 40);
     expect(parts[0]).toEqual({ text: '…', match: false });
-    expect(parts.at(-1)).toEqual({ text: '…', match: false });
     expect(parts.filter((p) => p.match).map((p) => p.text)).toEqual(['grain']);
     const joined = parts.map((p) => p.text).join('');
     expect(joined).toContain('The grain is the honest');
+    // The window happens to end on a full stop, so no ellipsis follows it.
+    expect(joined).toMatch(/medium\.$/);
     expect(joined.length).toBeLessThan(110);
   });
 
   it('marks whole words from a prefix, case and accents folded', () => {
     const parts = snippet('Coffee at the Café, then more café.', ['cafe']);
     expect(parts.filter((p) => p.match).map((p) => p.text)).toEqual(['Café', 'café']);
+  });
+
+  it('keeps blocks apart and leaves no ellipsis after a full stop', () => {
+    const body = `${'Earlier words, many of them. '.repeat(6)}\nThirty-six chances\nA roll has a shape. It is generous at first, then stingy.\n${'Later. '.repeat(30)}`;
+    const joined = snippet(body, ['roll'], 60)
+      .map((p) => p.text)
+      .join('');
+    expect(joined).toContain('Thirty-six chances. A roll has a shape.');
+    expect(joined).toMatch(/^…/);
+    expect(joined).not.toMatch(/[.!?]…$/);
   });
 
   it('falls back to the opening when nothing matches', () => {
