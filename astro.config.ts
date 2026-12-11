@@ -1,5 +1,6 @@
 import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig, fontProviders } from 'astro/config';
+import admin from './integrations/admin/index.ts';
 import { contentRoot } from './src/lib/content-root.ts';
 import { photoPlugin } from './src/lib/photos/plugin.ts';
 import { site } from './src/site.config.ts';
@@ -31,6 +32,7 @@ const latin: [string, ...string[]] = [
 
 export default defineConfig({
   site: site.url,
+  integrations: [admin()],
   trailingSlash: 'always',
   // Public pages are plain HTML. Inline the small stylesheet so nothing blocks the first paint.
   build: { inlineStylesheets: 'always' },

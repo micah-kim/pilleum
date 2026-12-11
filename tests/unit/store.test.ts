@@ -127,12 +127,12 @@ describe('update', () => {
     expect((await store.read(post.slug)).body).toBe('Mine');
   });
 
-  it('refuses to publish without a title or date, with field errors', async () => {
+  it('refuses to publish without a title, with field errors', async () => {
     const store = await tempStore();
     const post = await store.create();
     const error = await store
       .update(post.slug, {
-        frontmatter: { ...post.frontmatter, draft: false },
+        frontmatter: { ...post.frontmatter, draft: false, date: 'next week' },
         body: '',
         baseVersion: post.version,
       })
@@ -140,8 +140,34 @@ describe('update', () => {
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as ValidationError).fieldErrors).toEqual({
       title: 'A published post needs a title',
-      date: 'A published post needs a date',
+      date: 'Dates look like 2026-12-11',
     });
+  });
+
+  it('stamps today’s date on publish, and keeps a date already set', async () => {
+    const store = await tempStore({ now: () => new Date(2026, 11, 11, 23, 30) });
+    const post = await store.create({ title: 'Out today' });
+    const saved = await store.update(post.slug, {
+      frontmatter: { ...post.frontmatter, draft: false },
+      body: 'Hello.\n',
+      baseVersion: post.version,
+    });
+    expect(saved.frontmatter).toMatchObject({ draft: false, date: '2026-12-11' });
+    expect(await readFile(file(store.root, 'out-today'), 'utf8')).toBe(
+      '---\ntitle: Out today\ndate: 2026-12-11\ndraft: false\n---\n\nHello.\n',
+    );
+    const unpublished = await store.update(post.slug, {
+      frontmatter: { ...saved.frontmatter, draft: true },
+      body: 'Hello.\n',
+      baseVersion: saved.version,
+    });
+    expect(unpublished.frontmatter.date).toBe('2026-12-11');
+    const republished = await store.update(post.slug, {
+      frontmatter: { ...unpublished.frontmatter, draft: false },
+      body: 'Hello.\n',
+      baseVersion: unpublished.version,
+    });
+    expect(republished.frontmatter.date).toBe('2026-12-11');
   });
 
   it('refuses to publish with a missing photo, but saves the draft and reports it', async () => {

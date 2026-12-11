@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'astro/zod';
+import { todayIso } from '../dates.ts';
 import { findImages } from '../markdown-images.ts';
 import { validateFrontmatter } from '../schema.ts';
 import { isSlug, slugify } from '../slug.ts';
@@ -54,6 +55,8 @@ export interface PostIssues {
 
 export interface SaveResult extends PostIssues {
   version: string;
+  /** The frontmatter as saved: topics normalised, a publish date filled in. */
+  frontmatter: EditableFrontmatter;
 }
 
 /** What the editor sends on save. */
@@ -243,6 +246,8 @@ export function createStore(options: StoreOptions) {
         description: input.frontmatter.description.trim(),
         topics: [...new Set(input.frontmatter.topics.map((t) => slugify(t)).filter(Boolean))],
       };
+      // Publishing stamps today's date unless the post already has one.
+      if (!fm.draft && !fm.date) fm.date = todayIso(now());
       const checked = validateFrontmatter({ ...fm, date: fm.date ?? undefined });
       if (!checked.ok) throw new ValidationError(checked.fieldErrors);
 
@@ -255,7 +260,7 @@ export function createStore(options: StoreOptions) {
       const yaml = parts.hasFrontmatter ? updateYaml(parts.yaml, fm) : newYaml(fm);
       const next = joinFile(yaml, input.body, parts.hasFrontmatter ? parts.separator : '\n');
       if (next !== source) await writeFileAtomic(path.join(postDir(slug), INDEX), next);
-      return { version: versionOf(next), ...issues };
+      return { version: versionOf(next), frontmatter: fm, ...issues };
     },
 
     async rename(slug: string, newSlug: string): Promise<{ slug: string }> {
