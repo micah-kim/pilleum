@@ -50,7 +50,7 @@ const el = {
   title: $<HTMLTextAreaElement>('#title'),
   date: $<HTMLInputElement>('#date'),
   dateHint: $('#date-hint'),
-  description: $<HTMLInputElement>('#description'),
+  description: $<HTMLTextAreaElement>('#description'),
   slug: $<HTMLInputElement>('#slug'),
   status: $('[data-status]'),
   announce: $('[data-announce]'),
@@ -154,7 +154,8 @@ function clearFieldErrors() {
 
 function renderState() {
   el.publish.textContent = draft ? 'Publish' : 'Unpublish';
-  el.publish.classList.toggle('button--primary', draft);
+  // Publishing is the one filled button; unpublishing is rare, so it stays quiet.
+  el.publish.className = draft ? 'button button--primary' : 'quiet';
   if (draft) {
     const mark = document.createElement('span');
     mark.className = 'draft-mark';
@@ -293,7 +294,8 @@ function load(post: PostDocument) {
   version = post.version;
   saved = fingerprint(snapshot());
   window.clearTimeout(saveTimer);
-  growTitle();
+  grow(el.title);
+  grow(el.description);
   renderState();
 }
 
@@ -340,23 +342,44 @@ window.addEventListener('pilleum:content-changed', () => {
 
 /* Fields ---------------------------------------------------------------- */
 
-function growTitle() {
-  el.title.style.height = 'auto';
-  el.title.style.height = `${el.title.scrollHeight}px`;
+// The title and description are one-line values in textareas, so they wrap
+// instead of scrolling sideways. CSS field-sizing grows them where it can;
+// elsewhere grow() does, and again whenever their width changes.
+const sizesItself = CSS.supports('field-sizing', 'content');
+const widths = new WeakMap<Element, number>();
+
+function grow(field: HTMLTextAreaElement) {
+  if (sizesItself) return;
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
 }
 
-el.title.addEventListener('input', () => {
-  if (el.title.value.includes('\n')) el.title.value = el.title.value.replace(/\s*\n\s*/g, ' ');
-  growTitle();
-  edited();
-});
-el.title.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    editor.focus('start');
-  }
-});
-el.description.addEventListener('input', edited);
+if (!sizesItself) {
+  const resized = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      if (widths.get(target) === contentRect.width) continue;
+      widths.set(target, contentRect.width);
+      grow(target as HTMLTextAreaElement);
+    }
+  });
+  resized.observe(el.title);
+  resized.observe(el.description);
+}
+
+for (const field of [el.title, el.description]) {
+  field.addEventListener('input', () => {
+    if (field.value.includes('\n')) field.value = field.value.replace(/\s*\n\s*/g, ' ');
+    grow(field);
+    edited();
+  });
+  // Enter moves on to the writing rather than breaking the line.
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      editor.focus('start');
+    }
+  });
+}
 el.date.addEventListener('input', edited);
 el.date.addEventListener('change', () => {
   edited();
@@ -679,10 +702,8 @@ window.addEventListener('beforeunload', (event) => {
 
 /* Start ------------------------------------------------------------------ */
 
-if (!/Mac|iPhone|iPad/.test(navigator.userAgent)) {
-  for (const key of document.querySelectorAll('[data-mod]')) key.textContent = 'Ctrl+';
-}
-growTitle();
+grow(el.title);
+grow(el.description);
 renderState();
 showIssues(data.errors, data.warnings);
 if (!el.title.value.trim()) el.title.focus();

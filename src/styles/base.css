@@ -69,6 +69,16 @@ blockquote {
   color: var(--color-text);
 }
 
+/* No double-tap zoom or grey flash on things you tap; hover and focus say enough. */
+a,
+button,
+input,
+label,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Links: ink with a fine underline; the safelight takes over in the darkroom. */
 a {
   color: inherit;

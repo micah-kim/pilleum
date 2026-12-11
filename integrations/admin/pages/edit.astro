@@ -134,7 +134,7 @@ const fm = data?.post.frontmatter;
                     id="topics"
                     class="desk-input chips__input"
                     list="topic-options"
-                    placeholder="add a topic"
+                    placeholder="add a topic…"
                     autocomplete="off"
                     autocapitalize="none"
                     spellcheck="false"
@@ -181,12 +181,13 @@ const fm = data?.post.frontmatter;
 
               <div class="field field--wide">
                 <label for="description">Description</label>
-                <input
+                <textarea
                   id="description"
-                  class="desk-input"
-                  value={fm.description}
+                  class="desk-input desk-input--grow"
+                  rows="1"
                   placeholder="One line for lists and link previews (optional)"
                   aria-describedby="description-error"
+                  set:text={fm.description}
                 />
                 <p class="field-error" id="description-error" hidden />
               </div>
@@ -199,10 +200,6 @@ const fm = data?.post.frontmatter;
                 Add photos
               </button>
               <input type="file" accept="image/*,.heic,.heif" multiple hidden data-file-input />
-              <p class="desk-hint">
-                <kbd data-mod>⌘</kbd>S save · <kbd data-mod>⌘</kbd>B bold · <kbd data-mod>⌘</kbd>I
-                italic · <kbd data-mod>⌘</kbd>K link · drop or paste photos anywhere
-              </p>
               <button class="quiet quiet--away" type="button" data-trash>
                 Move to trash
               </button>

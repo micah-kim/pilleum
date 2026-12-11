@@ -21,10 +21,8 @@ test('home lists the latest posts, newest first, without drafts', async ({ page 
   await expect(page.locator('.wordmark')).toHaveText('pilleum');
   await expect(page.locator('.post-list__title')).toHaveText(newestFirst);
   await expect(page.getByText('Letters I didn’t send')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'All posts, by year' })).toHaveAttribute(
-    'href',
-    '/archive/',
-  );
+  // Every fixture post fits on the home page, so there's no "All posts" link to repeat the nav.
+  await expect(page.getByRole('link', { name: 'All posts, by year' })).toHaveCount(0);
 });
 
 test('reading pages ship no JavaScript beyond the small theme script', async ({ page }) => {

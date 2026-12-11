@@ -96,6 +96,51 @@ Checked against the brief and against the most common generated look
     adjusting to a safelight. Toggling to light is a plain half-second
     crossfade. With reduced motion, neither animates.
 
+## Pass 3: review of the finished draft
+
+Every public page at 390 and 1440 px in both themes, plus the desk (posts
+list, editor, preview), screenshotted and read against the frontend-design,
+web-interface-guidelines, impeccable critique/polish, better-typography,
+better-colors and web-quality performance/accessibility guides (as
+references; nothing installed). What it found, by severity:
+
+- **P1 · Description cut off in the editor.** A one-line `<input>` hid the
+  end of any description longer than the column, even at 1440. It is now a
+  textarea that grows with its text (CSS `field-sizing`, with a small
+  script fallback that also re-measures when the column changes width; the
+  title had the same latent clipping and shares the fix). Enter moves on to
+  the body, as it does from the title.
+- **P2 · Address squeezed on phones.** Date and address shared a row at
+  390 px, leaving ~180 px for the address. Below 30rem every field now takes
+  the full width.
+- **P2 · Unpublish was the loudest thing on a published post.** An outlined
+  button for a rare, slightly destructive action. It is now a quiet text
+  button; Publish stays the one filled button ("fill exactly one action per
+  view").
+- **P2 · Redundant "All posts, by year".** The home page linked to the
+  archive even when every post was already on it, repeating the nav. It now
+  appears only when the home list is cut short.
+- **P2 · The `/` hint floated in empty space** on the search page, and
+  showed on phones where there is no `/` key to press. It now sits closer,
+  appears only with a fine pointer, and gives way to results.
+- **P3 · Doubled rule** under the editor's metadata (the description's
+  underline plus the block's own border). The border went; space does the
+  job.
+- **P3 · Interface details:** placeholders end in an ellipsis; links,
+  buttons and fields get `touch-action: manipulation` and no grey tap flash;
+  quiet buttons are 44 px tall on touch screens.
+
+**The accessory removed:** the keyboard-shortcut line in the editor's footer
+("⌘S save · ⌘B bold · ⌘I italic · ⌘K link · drop or paste photos
+anywhere"). It wrapped onto two lines at 1440, was hidden on phones anyway,
+and taught shortcuts every writing tool shares. The footer is now just "Add
+photos" and "Move to trash"; the shortcuts live in [writing.md](writing.md).
+
+Kept after a second look: the footer signature (the only visible place the author is
+named), the intro line on the home page (it says what the place is for), and
+the native date picker's format (it follows the browser's locale, which is
+the reader's, not the site's).
+
 ## Final tokens
 
 | Role                | Light           | Dark                  | Contrast on bg        |

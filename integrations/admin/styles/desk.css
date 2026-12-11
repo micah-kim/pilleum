@@ -125,6 +125,12 @@
   color: var(--color-text);
 }
 
+@media (pointer: coarse) {
+  .quiet {
+    min-height: 2.75rem;
+  }
+}
+
 /* Changed on disk ------------------------------------------------------- */
 
 .desk-banner {
@@ -264,9 +270,7 @@
   display: grid;
   grid-template-columns: minmax(9.5rem, auto) minmax(0, 1fr);
   gap: var(--space-s) var(--space-m);
-  margin-block: var(--space-m) var(--space-l);
-  padding-bottom: var(--space-m);
-  border-bottom: 1px solid var(--color-rule);
+  margin-block: var(--space-m) var(--space-xl);
   font-size: var(--step--1);
 }
 
@@ -286,7 +290,8 @@
   grid-column: 1 / -1;
 }
 
-@media (max-width: 24rem) {
+/* On a phone each field gets the full width, so an address isn't cut short. */
+@media (max-width: 30rem) {
   .desk-meta {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -314,6 +319,15 @@
   color: inherit;
   font: inherit;
   font-size: max(1rem, var(--step--1));
+}
+
+/* A textarea that grows with its text (the description): see grow() in editor.ts. */
+.desk-input--grow {
+  display: block;
+  overflow: hidden;
+  resize: none;
+  line-height: 1.45;
+  field-sizing: content;
 }
 
 .desk-input::placeholder {
@@ -424,7 +438,7 @@ body.is-dropping .desk-body {
   outline-offset: 0.75rem;
 }
 
-/* Along the bottom of the page: photos, the keys, the trash. */
+/* Along the bottom of the page: photos and the trash. */
 .desk-foot {
   position: sticky;
   bottom: 0;
@@ -440,24 +454,8 @@ body.is-dropping .desk-body {
   font-size: var(--step--1);
 }
 
-.desk-hint {
-  flex: 1;
-  margin: 0;
-  font-size: var(--step--2);
-}
-
-.desk-hint kbd {
-  font: inherit;
-}
-
 .quiet--away {
   margin-left: auto;
-}
-
-@media (max-width: 40rem) {
-  .desk-hint {
-    display: none;
-  }
 }
 
 /* The posts list --------------------------------------------------------- */
