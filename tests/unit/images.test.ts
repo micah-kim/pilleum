@@ -1,12 +1,12 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
+import sharp, { type Exif } from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { ImageError, NotFoundError } from '../../src/lib/store/index.ts';
 import { tempStore } from './helpers.ts';
 
 /** A JPEG `width`×`height` whose left half is dark, so orientation is checkable. */
-async function jpeg(width: number, height: number, exif?: Parameters<sharp.Sharp['withExif']>[0], orientation?: number) {
+async function jpeg(width: number, height: number, exif?: Exif, orientation?: number) {
   const left = await sharp({ create: { width: Math.round(width / 2), height, channels: 3, background: '#111' } })
     .png()
     .toBuffer();

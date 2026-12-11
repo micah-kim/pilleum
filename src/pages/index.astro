@@ -1,11 +1,58 @@
 ---
+import PostList from '../components/PostList.astro';
 import Base from '../layouts/Base.astro';
+import { draftPosts, publishedPosts, showDrafts, summarize } from '../lib/collection.ts';
+import { site } from '../site.config.ts';
+
+const published = await publishedPosts();
+const drafts = await draftPosts();
+const latest = [...drafts, ...published.slice(0, site.postsOnHome)].map(summarize);
 ---
 
 <Base>
-  <p class="lede">Writing and photographs about film, life and whatever drifts past.</p>
-  <div class="prose" style="margin-top: 3rem">
-    <h2>A heading in the prose</h2>
-    <p>There is a particular silence that comes after you finish a roll. The lever stops halfway, the counter reads thirty-six, and you rewind by feel, listening for the moment the leader slips off the take-up spool. <a href="/archive/">A link</a> sits quietly in ink. <em>Italic</em> and <strong>bold</strong>.</p>
-  </div>
+  <h1 class="visually-hidden">{site.title}</h1>
+  <p class="lede intro">{site.intro}</p>
+  {
+    latest.length > 0 ? (
+      <section class="latest" aria-label="Latest posts">
+        <PostList posts={latest} />
+      </section>
+    ) : (
+      <div class="empty">
+        <p>Nothing here yet.</p>
+        {showDrafts && (
+          <p>
+            <a href="/admin/">Write the first post</a>
+          </p>
+        )}
+      </div>
+    )
+  }
+  {
+    published.length > 0 && (
+      <p class="more">
+        <a href="/archive/">All posts, by year</a>
+      </p>
+    )
+  }
 </Base>
+
+<style>
+  .intro {
+    max-width: 30rem;
+  }
+
+  .latest,
+  .empty {
+    margin-top: var(--space-2xl);
+  }
+
+  .empty {
+    color: var(--color-muted);
+  }
+
+  .more {
+    margin-top: var(--space-2xl);
+    font-size: var(--step--1);
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { publishedPosts, summarize, topicCounts, topicLabel, type Post } from '../../lib/collection.ts';
+
+export const getStaticPaths = (async () => {
+  const posts = await publishedPosts();
+  return topicCounts(posts).map(({ topic }) => ({
+    params: { topic },
+    props: { topic, posts: posts.filter((post) => post.data.topics.includes(topic)) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  topic: string;
+  posts: Post[];
+}
+
+const { topic, posts } = Astro.props;
+const label = topicLabel(topic);
+---
+
+<Base title={label} description={`Posts about ${label}.`}>
+  <p class="kicker"><a href="/topics/">Topics</a></p>
+  <h1 class="page-title">{label}</h1>
+  <p class="count">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>
+  <div class="list">
+    <PostList posts={posts.map(summarize)} />
+  </div>
+</Base>
+
+<style>
+  .kicker {
+    margin-bottom: var(--space-xs);
+    font-size: var(--step--1);
+  }
+
+  .kicker a {
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .kicker a:hover {
+    color: var(--color-accent);
+  }
+
+  .count {
+    margin-top: var(--space-xs);
+    color: var(--color-muted);
+    font-size: var(--step--1);
+  }
+
+  .list {
+    margin-top: var(--space-2xl);
+  }
+</style>

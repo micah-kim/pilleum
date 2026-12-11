@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import { publishedPosts, topicCounts, topicLabel, topicUrl } from '../../lib/collection.ts';
+import { site } from '../../site.config.ts';
+
+const topics = topicCounts(await publishedPosts());
+---
+
+<Base title="Topics" description={`What ${site.title} is about.`}>
+  <h1 class="page-title">Topics</h1>
+  {topics.length === 0 && <p class="muted empty">No topics yet.</p>}
+  <ul class="topics" role="list">
+    {
+      topics.map(({ topic, count }) => (
+        <li>
+          <a href={topicUrl(topic)}>{topicLabel(topic)}</a>
+          <span class="count">
+            {count} {count === 1 ? 'post' : 'posts'}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .empty {
+    margin-top: var(--space-xl);
+  }
+
+  .topics {
+    margin: var(--space-2xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topics li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .topics li + li {
+    margin-top: var(--space-xs);
+  }
+
+  .topics a {
+    font-size: var(--step-1);
+    text-decoration: none;
+  }
+
+  .topics a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .count {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-variant-numeric: oldstyle-nums;
+  }
+</style>

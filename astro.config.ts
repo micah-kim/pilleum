@@ -21,6 +21,8 @@ export default defineConfig({
   devToolbar: { enabled: false },
   markdown: {
     processor: satteri({ hastPlugins: [photoPlugin] }),
+    // Code blocks stay plain: a coloured slab would break the paper.
+    syntaxHighlight: false,
   },
   fonts: [
     {

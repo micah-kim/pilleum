@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { byYear, publishedPosts } from '../lib/collection.ts';
+import { formatDayMonth } from '../lib/dates.ts';
+import { site } from '../site.config.ts';
+
+const years = byYear(await publishedPosts());
+---
+
+<Base title="Archive" description={`Every post on ${site.title}, by year.`}>
+  <h1 class="page-title">Archive</h1>
+  {years.length === 0 && <p class="muted empty">Nothing here yet.</p>}
+  {
+    years.map(({ year, posts }) => (
+      <section class="year" aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`} class="year__title">
+          {year}
+        </h2>
+        <ol class="year__posts" role="list">
+          {posts.map((post) => (
+            <li>
+              <time datetime={post.data.date}>{formatDayMonth(post.data.date!, site.dateLocale)}</time>
+              <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .empty {
+    margin-top: var(--space-xl);
+  }
+
+  .year {
+    margin-top: var(--space-2xl);
+  }
+
+  .year + .year {
+    margin-top: var(--space-xl);
+  }
+
+  .year__title {
+    font-size: var(--step-1);
+    font-weight: 500;
+    font-variant-numeric: oldstyle-nums;
+  }
+
+  .year__posts {
+    margin: var(--space-s) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year__posts li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0 var(--space-m);
+    align-items: baseline;
+  }
+
+  .year__posts li + li {
+    margin-top: var(--space-xs);
+  }
+
+  .year__posts time {
+    color: var(--color-muted);
+    font-size: var(--step--1);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+  }
+
+  .year__posts a {
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  .year__posts a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  @media (max-width: 30rem) {
+    .year__posts li {
+      grid-template-columns: 1fr;
+    }
+
+    .year__posts li + li {
+      margin-top: var(--space-s);
+    }
+  }
+</style>
