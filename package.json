@@ -10,7 +10,7 @@
   "packageManager": "pnpm@12.4.2",
   "scripts": {
     "dev": "astro dev",
-    "dev:demo": "PILLEUM_CONTENT_DIR=./fixtures astro dev",
+    "dev:demo": "node scripts/generate-fixture-images.ts && PILLEUM_CONTENT_DIR=./fixtures astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
