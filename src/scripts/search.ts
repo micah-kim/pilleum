@@ -66,6 +66,10 @@ function resultItem(result: SearchResult): HTMLLIElement {
   return li;
 }
 
+// The query whose results are on screen. Rendering the same query again
+// would replace the list and drop keyboard focus from a result.
+let shown: string | null = null;
+
 async function run(query: string) {
   const url = new URL(location.href);
   if (query) url.searchParams.set('q', query);
@@ -74,6 +78,7 @@ async function run(query: string) {
 
   if (!list) return;
   if (!query.trim()) {
+    shown = '';
     list.replaceChildren();
     say(total ? `Search ${total} posts.` : '');
     return;
@@ -86,6 +91,8 @@ async function run(query: string) {
     return;
   }
   if (input && input.value !== query) return; // a newer query is on its way
+  if (query === shown) return;
+  shown = query;
   const results = index.search(query, queryOptions).slice(0, 30);
   list.replaceChildren(...results.map(resultItem));
   say(

@@ -578,22 +578,28 @@ function expectPreview() {
   }, 3000);
 }
 
-// After a rename, wait for Astro to see the new folder before pointing the
-// preview at it (or it shows "not found" for a moment).
+// After a rename, point the preview at the new address once Astro has seen
+// the new folder (or it shows "not found" for a moment). The frame is
+// replaced, not just pointed elsewhere: the page inside it is told to reload
+// by the same change, and that reload would win over a new address.
 let previewMove: number | undefined;
 function movePreview() {
   window.clearTimeout(previewMove);
-  previewMove = window.setTimeout(() => {
-    previewMove = undefined;
-    el.preview.src = `/posts/${slug}/`;
-  }, 2000);
+  previewMove = window.setTimeout(showPreviewAtSlug, 2000);
 }
 window.addEventListener('pilleum:content-changed', () => {
-  if (previewMove === undefined) return;
+  if (previewMove !== undefined) showPreviewAtSlug();
+});
+
+function showPreviewAtSlug() {
   window.clearTimeout(previewMove);
   previewMove = undefined;
-  el.preview.src = `/posts/${slug}/`;
-});
+  const fresh = el.preview.cloneNode(false) as HTMLIFrameElement;
+  fresh.src = `/posts/${slug}/`;
+  el.preview.replaceWith(fresh);
+  el.preview = fresh;
+  watchPreview(fresh);
+}
 
 function syncPreviewTheme() {
   try {
@@ -605,10 +611,13 @@ function syncPreviewTheme() {
   }
 }
 
-el.preview.addEventListener('load', () => {
-  window.clearTimeout(previewTimer);
-  syncPreviewTheme();
-});
+function watchPreview(frame: HTMLIFrameElement) {
+  frame.addEventListener('load', () => {
+    window.clearTimeout(previewTimer);
+    syncPreviewTheme();
+  });
+}
+watchPreview(el.preview);
 new MutationObserver(syncPreviewTheme).observe(document.documentElement, {
   attributes: true,
   attributeFilter: ['data-theme'],

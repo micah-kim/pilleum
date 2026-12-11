@@ -5,3 +5,6 @@ dist/
 .astro/
 pnpm-lock.yaml
 src/scripts/theme.min.js
+.e2e
+test-results
+playwright-report
